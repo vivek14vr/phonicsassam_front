@@ -216,7 +216,7 @@ export default function AdminHomepagePage() {
                 />
               </Label>
               <Label>
-                <span>Gallery subtitle</span>
+                <span>Default location subtitle</span>
                 <Input
                   value={form.gallerySubtitle}
                   onChange={(e) =>
@@ -320,7 +320,7 @@ export default function AdminHomepagePage() {
                       </Label>
                     </div>
                     <Label>
-                      <span>Gallery subtitle (when selected)</span>
+                      <span>Location subtitle (when selected)</span>
                       <Input
                         value={place.gallerySubtitle || ""}
                         onChange={(e) =>
@@ -328,7 +328,7 @@ export default function AdminHomepagePage() {
                             gallerySubtitle: e.target.value,
                           })
                         }
-                        placeholder="Guwahati · Govt. Girls High School"
+                        placeholder="Guwahati, Assam"
                       />
                     </Label>
 

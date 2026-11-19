@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 const links = [
   { href: "/admin", label: "Overview", exact: true },
   { href: "/admin/homepage", label: "Homepage" },
-  { href: "/admin/cities", label: "Cities & schools" },
+  { href: "/admin/cities", label: "Cities" },
   { href: "/admin/common-gallery", label: "Common Gallery" },
   { href: "/admin/galleries", label: "Location galleries" },
 ];

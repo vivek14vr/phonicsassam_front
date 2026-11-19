@@ -11,7 +11,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { useMemo, useRef, useState, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { easeOut } from "@/lib/motion";
 import type { HeroShowcaseContent, HeroShowcaseImage } from "@/lib/types";
 
@@ -29,7 +29,7 @@ export const DEFAULT_HERO_SHOWCASE: HeroShowcaseContent = {
   title: "Past event galleries",
   badgeLabel: "Public",
   galleryTitle: "Assam Workshop 2025",
-  gallerySubtitle: "Guwahati · Govt. Girls High School",
+  gallerySubtitle: "Guwahati, Assam",
   photoCountLabel: "142 photos",
   mosaicImages: [],
   places: [
@@ -37,7 +37,7 @@ export const DEFAULT_HERO_SHOWCASE: HeroShowcaseContent = {
       name: "Assam",
       count: "48 events",
       galleryTitle: "Assam Workshop 2025",
-      gallerySubtitle: "Guwahati · Govt. Girls High School",
+      gallerySubtitle: "Guwahati, Assam",
       photoCountLabel: "142 photos",
       images: [],
     },
@@ -45,7 +45,7 @@ export const DEFAULT_HERO_SHOWCASE: HeroShowcaseContent = {
       name: "Maharashtra",
       count: "36 events",
       galleryTitle: "Maharashtra Training",
-      gallerySubtitle: "Mumbai · Municipal School",
+      gallerySubtitle: "Mumbai, Maharashtra",
       photoCountLabel: "98 photos",
       images: [],
     },
@@ -53,13 +53,13 @@ export const DEFAULT_HERO_SHOWCASE: HeroShowcaseContent = {
       name: "Rajasthan",
       count: "22 events",
       galleryTitle: "Rajasthan Workshop",
-      gallerySubtitle: "Jaipur · Govt. School",
+      gallerySubtitle: "Jaipur, Rajasthan",
       photoCountLabel: "64 photos",
       images: [],
     },
   ],
   browseEyebrow: "Browse by",
-  browseLabel: "State · City · School · Year",
+  browseLabel: "State · City · Year",
   browseCtaLabel: "Open",
   browseCtaHref: "/galleries",
   featuredEyebrow: "Featured event",
@@ -109,11 +109,10 @@ export function HeroShowcase({
   const photoCountLabel =
     selected?.photoCountLabel?.trim() || data.photoCountLabel;
 
-  const tiles = useMemo(() => {
-    const placeImages = selected?.images?.filter((img) => img.url) || [];
-    if (placeImages.length) return mosaicFromImages(placeImages);
-    return mosaicFromImages(data.mosaicImages);
-  }, [selected, data.mosaicImages]);
+  const placeImages = selected?.images?.filter((img) => img.url) || [];
+  const tiles = placeImages.length
+    ? mosaicFromImages(placeImages)
+    : mosaicFromImages(data.mosaicImages);
 
   function onMove(e: MouseEvent) {
     if (reduce || !cardRef.current) return;

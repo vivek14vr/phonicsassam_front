@@ -6,7 +6,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { useAuth } from "@/components/AuthProvider";
 import { Button, Card, CardDescription, CardTitle, StatCardsSkeleton } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { City, GalleryEvent, School } from "@/lib/types";
+import type { City, GalleryEvent } from "@/lib/types";
 
 const sections = [
   {
@@ -17,8 +17,8 @@ const sections = [
   },
   {
     href: "/admin/cities",
-    title: "Cities & schools",
-    detail: "Add places first, then schools inside each city.",
+    title: "Cities",
+    detail: "Add the cities used to organize location galleries.",
     step: "2",
   },
   {
@@ -43,36 +43,27 @@ export default function AdminOverviewPage() {
     enabled: Boolean(token),
     queryFn: () => api.get<{ cities: City[] }>("/cities", token),
   });
-  const schoolsQuery = useQuery({
-    queryKey: ["admin", "schools"],
-    enabled: Boolean(token),
-    queryFn: () => api.get<{ schools: School[] }>("/schools", token),
-  });
   const eventsQuery = useQuery({
     queryKey: ["admin", "events"],
     enabled: Boolean(token),
     queryFn: () => api.get<{ events: GalleryEvent[] }>("/events", token),
   });
-  const countsLoading =
-    citiesQuery.isLoading ||
-    schoolsQuery.isLoading ||
-    eventsQuery.isLoading;
+  const countsLoading = citiesQuery.isLoading || eventsQuery.isLoading;
 
   const counts = [
     { label: "Cities", value: citiesQuery.data?.cities.length ?? 0 },
-    { label: "Schools", value: schoolsQuery.data?.schools.length ?? 0 },
     { label: "Location galleries", value: eventsQuery.data?.events.length ?? 0 },
   ];
 
   return (
     <AdminShell
       title="Admin overview"
-      description="Pick a section to manage. Start with the homepage showcase, then city → school → gallery."
+      description="Pick a section to manage. Start with the homepage showcase, then add a city and its galleries."
     >
       {countsLoading ? (
         <StatCardsSkeleton />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           {counts.map((item) => (
             <Card key={item.label} className="space-y-1">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
@@ -117,7 +108,7 @@ export default function AdminOverviewPage() {
       <p className="text-xs text-muted">
         Tip: start with{" "}
         <Link href="/admin/cities" className="font-semibold text-accent">
-          Cities & schools
+          Cities
         </Link>
         , then create a gallery.
       </p>

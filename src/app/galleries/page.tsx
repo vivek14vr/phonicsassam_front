@@ -26,7 +26,6 @@ import type { CommonGalleryImage, GalleryEvent, GalleryMeta } from "@/lib/types"
 const browseHints = [
   { label: "State", icon: "map" as const },
   { label: "City", icon: "pin" as const },
-  { label: "School", icon: "school" as const },
   { label: "Year", icon: "calendar" as const },
 ];
 
@@ -56,7 +55,6 @@ function GalleriesPageContent() {
 
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
-  const [school, setSchool] = useState("");
   const [year, setYear] = useState("");
   const [lightbox, setLightbox] = useState<CommonGalleryImage | null>(null);
 
@@ -88,14 +86,13 @@ function GalleriesPageContent() {
     const params = new URLSearchParams();
     if (state) params.set("state", state);
     if (city) params.set("city", city);
-    if (school) params.set("school", school);
     if (year) params.set("year", year);
     const value = params.toString();
     return value ? `?${value}` : "";
-  }, [state, city, school, year]);
+  }, [state, city, year]);
 
   const eventsQuery = useQuery({
-    queryKey: ["events", "public", state, city, school, year],
+    queryKey: ["events", "public", state, city, year],
     enabled: tab === "location",
     queryFn: () =>
       api.get<{ events: GalleryEvent[] }>(`/events/public${queryString}`),
@@ -133,7 +130,7 @@ function GalleriesPageContent() {
               <p className="text-sm leading-6 text-muted sm:text-base">
                 {tab === "common"
                   ? "Shared photos from classrooms and training days — not tied to a single school."
-                  : "Browse finished teaching programs by state, city, school, or year."}
+                  : "Browse finished teaching programs by state, city, or year."}
               </p>
             </div>
 
@@ -215,7 +212,7 @@ function GalleriesPageContent() {
             <div className="space-y-5">
               <AnimatedChipRow items={browseHints} />
 
-              <div className="grid gap-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-3">
                 <Select
                   value={state}
                   onChange={(e) => {
@@ -238,17 +235,6 @@ function GalleriesPageContent() {
                     </option>
                   ))}
                 </Select>
-                <Select
-                  value={school}
-                  onChange={(e) => setSchool(e.target.value)}
-                >
-                  <option value="">All schools</option>
-                  {(meta?.schools ?? []).map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </Select>
                 <Select value={year} onChange={(e) => setYear(e.target.value)}>
                   <option value="">All years</option>
                   {(meta?.years ?? []).map((item) => (
@@ -259,14 +245,13 @@ function GalleriesPageContent() {
                 </Select>
               </div>
 
-              {(state || city || school || year) && (
+              {(state || city || year) && (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => {
                     setState("");
                     setCity("");
-                    setSchool("");
                     setYear("");
                   }}
                 >
@@ -282,7 +267,7 @@ function GalleriesPageContent() {
                 </p>
               ) : events.length === 0 ? (
                 <EmptyState>
-                  No past events found. Add a city, school, then an event with
+                  No past events found. Add a city, then create a gallery with
                   photos from Admin.
                 </EmptyState>
               ) : (
@@ -347,9 +332,6 @@ function GalleriesPageContent() {
                               <CardTitle>{event.title}</CardTitle>
                               <CardDescription>
                                 {placeLabel(event.state, event.cityName)}
-                                {event.schoolName
-                                  ? ` · ${event.schoolName}`
-                                  : ""}
                               </CardDescription>
                               {formatDate(event.eventDate) ? (
                                 <p className="text-sm text-muted">

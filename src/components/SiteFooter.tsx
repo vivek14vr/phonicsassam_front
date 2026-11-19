@@ -46,7 +46,7 @@ export function SiteFooter() {
             Galleries
           </p>
           <p className="text-sm text-white/65">
-            Browse finished teaching events by state, city, school, and year.
+            Browse finished teaching events by state, city, and year.
           </p>
           <Button href="/galleries" variant="accent">
             Open Galleries

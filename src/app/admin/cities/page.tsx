@@ -2,19 +2,20 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { useAuth } from "@/components/AuthProvider";
 import {
   Button,
   Card,
   Input,
+  Label,
   Select,
   Textarea,
   AdminListSkeleton,
 } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { City, School } from "@/lib/types";
+import type { City } from "@/lib/types";
 
 export default function AdminCitiesPage() {
   const { token } = useAuth();
@@ -25,8 +26,6 @@ export default function AdminCitiesPage() {
   const [cityState, setCityState] = useState("");
   const [cityDescription, setCityDescription] = useState("");
   const [cityCover, setCityCover] = useState<File | null>(null);
-  const [schoolName, setSchoolName] = useState("");
-  const [schoolDescription, setSchoolDescription] = useState("");
   const [formError, setFormError] = useState("");
 
   const citiesQuery = useQuery({
@@ -35,31 +34,8 @@ export default function AdminCitiesPage() {
     queryFn: () => api.get<{ cities: City[] }>("/cities", token),
   });
 
-  const schoolsQuery = useQuery({
-    queryKey: ["admin", "schools"],
-    enabled: Boolean(token),
-    queryFn: () => api.get<{ schools: School[] }>("/schools", token),
-  });
-
   const cities = citiesQuery.data?.cities ?? [];
-  const schools = schoolsQuery.data?.schools ?? [];
   const activeCityId = selectedCityId || cities[0]?._id || "";
-
-  useEffect(() => {
-    if (!selectedCityId && cities[0]?._id) {
-      setSelectedCityId(cities[0]._id);
-    }
-  }, [cities, selectedCityId]);
-
-  const citySchools = useMemo(
-    () =>
-      schools.filter((school) => {
-        const cityId =
-          typeof school.city === "object" ? school.city._id : school.city;
-        return cityId === activeCityId;
-      }),
-    [schools, activeCityId]
-  );
 
   const activeCity = cities.find((city) => city._id === activeCityId);
 
@@ -85,44 +61,11 @@ export default function AdminCitiesPage() {
     onError: (error: Error) => setFormError(error.message),
   });
 
-  const createSchool = useMutation({
-    mutationFn: async () => {
-      if (!activeCityId) throw new Error("Add a city first");
-      return api.post(
-        "/schools",
-        {
-          cityId: activeCityId,
-          name: schoolName,
-          description: schoolDescription,
-          isPublished: true,
-        },
-        token
-      );
-    },
-    onSuccess: async () => {
-      setSchoolName("");
-      setSchoolDescription("");
-      setFormError("");
-      await queryClient.invalidateQueries({ queryKey: ["admin", "schools"] });
-    },
-    onError: (error: Error) => setFormError(error.message),
-  });
-
   const deleteCity = useMutation({
     mutationFn: (id: string) => api.delete(`/cities/${id}`, undefined, token),
     onSuccess: async () => {
       setSelectedCityId("");
       await queryClient.invalidateQueries({ queryKey: ["admin", "cities"] });
-      await queryClient.invalidateQueries({ queryKey: ["admin", "schools"] });
-      await queryClient.invalidateQueries({ queryKey: ["admin", "events"] });
-      await queryClient.invalidateQueries({ queryKey: ["events"] });
-    },
-  });
-
-  const deleteSchool = useMutation({
-    mutationFn: (id: string) => api.delete(`/schools/${id}`, undefined, token),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["admin", "schools"] });
       await queryClient.invalidateQueries({ queryKey: ["admin", "events"] });
       await queryClient.invalidateQueries({ queryKey: ["events"] });
     },
@@ -130,8 +73,8 @@ export default function AdminCitiesPage() {
 
   return (
     <AdminShell
-      title="Cities & schools"
-      description="Step 1 — add a city with details, then add schools inside it."
+      title="Cities"
+      description="Add the cities used to organize location galleries."
     >
       {formError ? (
         <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -139,7 +82,7 @@ export default function AdminCitiesPage() {
         </p>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="max-w-2xl">
         <Card>
           <form
             onSubmit={(e: FormEvent) => {
@@ -150,78 +93,44 @@ export default function AdminCitiesPage() {
           >
             <h2 className="text-lg font-bold text-ink">Add city</h2>
             <p className="text-xs text-muted">
-              e.g. Munger in Bihar. Then add schools inside it.
+              Add the city and state visitors will see on gallery cards.
             </p>
-            <Input
-              placeholder="City name (e.g. Munger)"
-              value={cityName}
-              onChange={(e) => setCityName(e.target.value)}
-              required
-            />
-            <Input
-              placeholder="State (e.g. Bihar, Assam)"
-              value={cityState}
-              onChange={(e) => setCityState(e.target.value)}
-              required
-            />
-            <Textarea
-              placeholder="Short details about this city / place"
-              value={cityDescription}
-              onChange={(e) => setCityDescription(e.target.value)}
-            />
-            <Input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setCityCover(e.target.files?.[0] ?? null)}
-            />
+            <Label>
+              <span>City name</span>
+              <Input
+                placeholder="e.g. Guwahati"
+                value={cityName}
+                onChange={(e) => setCityName(e.target.value)}
+                required
+              />
+            </Label>
+            <Label>
+              <span>State</span>
+              <Input
+                placeholder="e.g. Assam"
+                value={cityState}
+                onChange={(e) => setCityState(e.target.value)}
+                required
+              />
+            </Label>
+            <Label>
+              <span>Description (optional)</span>
+              <Textarea
+                placeholder="Short details about this location"
+                value={cityDescription}
+                onChange={(e) => setCityDescription(e.target.value)}
+              />
+            </Label>
+            <Label>
+              <span>Cover image (optional)</span>
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setCityCover(e.target.files?.[0] ?? null)}
+              />
+            </Label>
             <Button type="submit" disabled={createCity.isPending}>
               {createCity.isPending ? "Saving..." : "Add city"}
-            </Button>
-          </form>
-        </Card>
-
-        <Card>
-          <form
-            onSubmit={(e: FormEvent) => {
-              e.preventDefault();
-              createSchool.mutate();
-            }}
-            className="space-y-3"
-          >
-            <h2 className="text-lg font-bold text-ink">Add school</h2>
-            <p className="text-xs text-muted">
-              Schools belong to a city. Select the city, then add a school.
-            </p>
-            <Select
-              value={activeCityId}
-              onChange={(e) => setSelectedCityId(e.target.value)}
-              required
-            >
-              <option value="">Select city</option>
-              {cities.map((city) => (
-                <option key={city._id} value={city._id}>
-                  {city.name}, {city.state}
-                </option>
-              ))}
-            </Select>
-            <Input
-              placeholder="School name"
-              value={schoolName}
-              onChange={(e) => setSchoolName(e.target.value)}
-              required
-              disabled={!activeCityId}
-            />
-            <Textarea
-              placeholder="Optional school note"
-              value={schoolDescription}
-              onChange={(e) => setSchoolDescription(e.target.value)}
-              disabled={!activeCityId}
-            />
-            <Button
-              type="submit"
-              disabled={createSchool.isPending || !activeCityId}
-            >
-              {createSchool.isPending ? "Saving..." : "Add school"}
             </Button>
           </form>
         </Card>
@@ -232,11 +141,12 @@ export default function AdminCitiesPage() {
           <div>
             <h2 className="text-xl font-bold text-ink">Manage cities</h2>
             <p className="text-sm text-muted">
-              Select a city to see its schools.
+              Select a city to review or delete it.
             </p>
           </div>
           {cities.length > 0 ? (
             <Select
+              aria-label="Select city to manage"
               value={activeCityId}
               onChange={(e) => setSelectedCityId(e.target.value)}
               className="max-w-xs"
@@ -287,7 +197,7 @@ export default function AdminCitiesPage() {
                 onClick={() => {
                   if (
                     confirm(
-                      `Delete ${activeCity.name} and all its schools/events?`
+                      `Delete ${activeCity.name} and all its location galleries?`
                     )
                   ) {
                     deleteCity.mutate(activeCity._id);
@@ -296,46 +206,6 @@ export default function AdminCitiesPage() {
               >
                 Delete city
               </Button>
-            </div>
-
-            <div className="space-y-2 border-t border-line pt-4">
-              <p className="text-sm font-semibold text-ink">
-                Schools in {activeCity.name}
-              </p>
-              {citySchools.length === 0 ? (
-                <p className="text-sm text-muted">
-                  No schools in this city yet.
-                </p>
-              ) : (
-                citySchools.map((school) => (
-                  <div
-                    key={school._id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3"
-                  >
-                    <div>
-                      <p className="font-medium text-ink">{school.name}</p>
-                      {school.description ? (
-                        <p className="text-sm text-muted">
-                          {school.description}
-                        </p>
-                      ) : null}
-                    </div>
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      onClick={() => {
-                        if (
-                          confirm(`Delete ${school.name} and its past events?`)
-                        ) {
-                          deleteSchool.mutate(school._id);
-                        }
-                      }}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                ))
-              )}
             </div>
           </Card>
         ) : null}

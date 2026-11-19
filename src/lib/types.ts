@@ -76,7 +76,6 @@ export type GalleryPlace = {
 export type GalleryMeta = {
   states: string[];
   cities: string[];
-  schools: string[];
   years: string[];
   placePairs: { state: string; city: string }[];
 };

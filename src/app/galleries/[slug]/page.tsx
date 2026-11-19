@@ -73,12 +73,6 @@ export default function GalleryEventPage({
                 </span>
               </div>
             ) : null}
-            {event.schoolName ? (
-              <div className="inline-flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3">
-                <IconBadge name="school" size="sm" className="shadow-none" />
-                <span className="text-sm text-ink">{event.schoolName}</span>
-              </div>
-            ) : null}
             {formatDate(event.eventDate) ? (
               <div className="inline-flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3">
                 <IconBadge name="calendar" size="sm" className="shadow-none" />

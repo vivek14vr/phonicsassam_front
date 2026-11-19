@@ -11,13 +11,14 @@ import {
   Button,
   Card,
   Input,
+  Label,
   Select,
   Textarea,
   AdminListSkeleton,
 } from "@/components/ui";
 import { formatDate, placeLabel, eventBannerImage } from "@/lib/content";
 import { api } from "@/lib/api";
-import type { GalleryEvent, HeroShowcaseImage, School } from "@/lib/types";
+import type { City, GalleryEvent, HeroShowcaseImage } from "@/lib/types";
 
 export default function AdminGalleriesPage() {
   const { token } = useAuth();
@@ -25,7 +26,7 @@ export default function AdminGalleriesPage() {
 
   const [eventTitle, setEventTitle] = useState("");
   const [eventContent, setEventContent] = useState("");
-  const [eventSchoolId, setEventSchoolId] = useState("");
+  const [eventCityId, setEventCityId] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [eventYoutubeUrls, setEventYoutubeUrls] = useState<string[]>([""]);
   const [eventImages, setEventImages] = useState<HeroShowcaseImage[]>([]);
@@ -42,10 +43,10 @@ export default function AdminGalleriesPage() {
     });
   }
 
-  const schoolsQuery = useQuery({
-    queryKey: ["admin", "schools"],
+  const citiesQuery = useQuery({
+    queryKey: ["admin", "cities"],
     enabled: Boolean(token),
-    queryFn: () => api.get<{ schools: School[] }>("/schools", token),
+    queryFn: () => api.get<{ cities: City[] }>("/cities", token),
   });
 
   const eventsQuery = useQuery({
@@ -54,7 +55,7 @@ export default function AdminGalleriesPage() {
     queryFn: () => api.get<{ events: GalleryEvent[] }>("/events", token),
   });
 
-  const schools = schoolsQuery.data?.schools ?? [];
+  const cities = citiesQuery.data?.cities ?? [];
   const events = eventsQuery.data?.events ?? [];
 
   const createEvent = useMutation({
@@ -70,7 +71,7 @@ export default function AdminGalleriesPage() {
       const form = new FormData();
       form.append("title", eventTitle);
       form.append("content", eventContent);
-      form.append("schoolId", eventSchoolId);
+      form.append("cityId", eventCityId);
       if (eventDate) form.append("eventDate", eventDate);
       form.append("youtubeUrls", JSON.stringify(youtubeUrls));
       form.append("bannerIndex", String(eventBannerIndex));
@@ -81,6 +82,7 @@ export default function AdminGalleriesPage() {
     onSuccess: async () => {
       setEventTitle("");
       setEventContent("");
+      setEventCityId("");
       setEventDate("");
       setEventYoutubeUrls([""]);
       setEventImages([]);
@@ -103,7 +105,7 @@ export default function AdminGalleriesPage() {
   return (
     <AdminShell
       title="Location galleries"
-      description="Create past-event galleries tied to a school — photos, banner, and videos."
+      description="Create past-event galleries for a city — photos, banner, and videos."
     >
       {formError ? (
         <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -111,13 +113,13 @@ export default function AdminGalleriesPage() {
         </p>
       ) : null}
 
-      {schools.length === 0 ? (
+      {cities.length === 0 ? (
         <Card className="space-y-3">
           <p className="text-sm text-muted">
-            Add a city and school first, then come back to create a gallery.
+            Add a city first, then come back to create a gallery.
           </p>
           <Button href="/admin/cities" variant="accent" size="sm">
-            Go to Cities & schools
+            Go to Cities
           </Button>
         </Card>
       ) : null}
@@ -135,23 +137,21 @@ export default function AdminGalleriesPage() {
             Upload many photos (up to 30), pick a banner, and add YouTube
             session videos.
           </p>
-          <Select
-            value={eventSchoolId}
-            onChange={(e) => setEventSchoolId(e.target.value)}
-            required
-          >
-            <option value="">Select school</option>
-            {schools.map((school) => {
-              const city =
-                typeof school.city === "object" ? school.city : null;
-              return (
-                <option key={school._id} value={school._id}>
-                  {school.name}
-                  {city ? ` · ${city.name}, ${city.state}` : ""}
+          <Label>
+            <span>City</span>
+            <Select
+              value={eventCityId}
+              onChange={(e) => setEventCityId(e.target.value)}
+              required
+            >
+              <option value="">Select city</option>
+              {cities.map((city) => (
+                <option key={city._id} value={city._id}>
+                  {city.name}, {city.state}
                 </option>
-              );
-            })}
-          </Select>
+              ))}
+            </Select>
+          </Label>
           <Input
             placeholder="Gallery / event title"
             value={eventTitle}
@@ -288,7 +288,7 @@ export default function AdminGalleriesPage() {
 
           <Button
             type="submit"
-            disabled={createEvent.isPending || schools.length === 0}
+            disabled={createEvent.isPending || cities.length === 0}
           >
             {createEvent.isPending
               ? `Creating gallery with ${eventImages.length} photo${eventImages.length === 1 ? "" : "s"}...`
@@ -346,7 +346,6 @@ export default function AdminGalleriesPage() {
                       <p className="text-sm text-muted">
                         {[
                           placeLabel(event.state, event.cityName),
-                          event.schoolName,
                           formatDate(event.eventDate),
                         ]
                           .filter(Boolean)

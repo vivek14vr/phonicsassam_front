@@ -356,8 +356,8 @@ export default function HomePage() {
             </p>
           ) : locationEvents.length === 0 ? (
             <EmptyState>
-              No location galleries yet. Add a city, school, and event with
-              photos from Admin.
+              No location galleries yet. Add a city and gallery with photos
+              from Admin.
             </EmptyState>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -413,7 +413,6 @@ export default function HomePage() {
                           <CardTitle>{event.title}</CardTitle>
                           <CardDescription>
                             {placeLabel(event.state, event.cityName)}
-                            {event.schoolName ? ` · ${event.schoolName}` : ""}
                           </CardDescription>
                           {formatDate(event.eventDate) ? (
                             <p className="text-sm text-muted">

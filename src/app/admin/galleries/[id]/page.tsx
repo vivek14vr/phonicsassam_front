@@ -11,20 +11,24 @@ import {
   Button,
   Card,
   Input,
+  Label,
   Select,
   Textarea,
   AdminFormSkeleton,
 } from "@/components/ui";
 import { api } from "@/lib/api";
 import type {
+  City,
   EventImage,
   GalleryEvent,
   HeroShowcaseImage,
-  School,
 } from "@/lib/types";
 
-function schoolIdOf(event: GalleryEvent) {
-  return typeof event.school === "object" ? event.school._id : event.school;
+function cityIdOf(event: GalleryEvent) {
+  if (typeof event.school !== "object") return "";
+  return typeof event.school.city === "object"
+    ? event.school.city._id
+    : event.school.city;
 }
 
 function toDateInput(value?: string | null) {
@@ -43,7 +47,7 @@ export default function AdminEditGalleryPage() {
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [schoolId, setSchoolId] = useState("");
+  const [cityId, setCityId] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [youtubeUrls, setYoutubeUrls] = useState<string[]>([""]);
   const [existingImages, setExistingImages] = useState<EventImage[]>([]);
@@ -60,10 +64,10 @@ export default function AdminEditGalleryPage() {
     queryFn: () => api.get<{ event: GalleryEvent }>(`/events/${eventId}`, token),
   });
 
-  const schoolsQuery = useQuery({
-    queryKey: ["admin", "schools"],
+  const citiesQuery = useQuery({
+    queryKey: ["admin", "cities"],
     enabled: Boolean(token),
-    queryFn: () => api.get<{ schools: School[] }>("/schools", token),
+    queryFn: () => api.get<{ cities: City[] }>("/cities", token),
   });
 
   useEffect(() => {
@@ -71,7 +75,7 @@ export default function AdminEditGalleryPage() {
     if (!event || hydrated) return;
     setTitle(event.title);
     setContent(event.content || "");
-    setSchoolId(schoolIdOf(event));
+    setCityId(cityIdOf(event));
     setEventDate(toDateInput(event.eventDate));
     const urls = event.youtubeUrls?.length
       ? event.youtubeUrls
@@ -110,7 +114,7 @@ export default function AdminEditGalleryPage() {
       const form = new FormData();
       form.append("title", title);
       form.append("content", content);
-      form.append("schoolId", schoolId);
+      form.append("cityId", cityId);
       form.append("eventDate", eventDate || "");
       form.append("youtubeUrls", JSON.stringify(cleanedVideos));
       form.append("removeImagePublicIds", JSON.stringify(removedPublicIds));
@@ -130,12 +134,12 @@ export default function AdminEditGalleryPage() {
     onError: (error: Error) => setFormError(error.message),
   });
 
-  const schools = schoolsQuery.data?.schools ?? [];
+  const cities = citiesQuery.data?.cities ?? [];
 
   return (
     <AdminShell
       title="Edit gallery"
-      description="Update title, school, date, videos, banner, and photos."
+      description="Update the city, title, date, videos, banner, and photos."
     >
       <div className="flex flex-wrap gap-2">
         <Button href="/admin/galleries" variant="outline" size="sm">
@@ -171,23 +175,21 @@ export default function AdminEditGalleryPage() {
             }}
             className="space-y-3"
           >
-            <Select
-              value={schoolId}
-              onChange={(e) => setSchoolId(e.target.value)}
-              required
-            >
-              <option value="">Select school</option>
-              {schools.map((school) => {
-                const city =
-                  typeof school.city === "object" ? school.city : null;
-                return (
-                  <option key={school._id} value={school._id}>
-                    {school.name}
-                    {city ? ` · ${city.name}, ${city.state}` : ""}
+            <Label>
+              <span>City</span>
+              <Select
+                value={cityId}
+                onChange={(e) => setCityId(e.target.value)}
+                required
+              >
+                <option value="">Select city</option>
+                {cities.map((city) => (
+                  <option key={city._id} value={city._id}>
+                    {city.name}, {city.state}
                   </option>
-                );
-              })}
-            </Select>
+                ))}
+              </Select>
+            </Label>
 
             <Input
               placeholder="Gallery / event title"
