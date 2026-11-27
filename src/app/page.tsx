@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { DEFAULT_HERO_SHOWCASE, HeroShowcase } from "@/components/HeroShowcase";
 import { SketchHeadline } from "@/components/SketchHeadline";
 import { CountUpStat } from "@/components/CountUpStat";
+import { HomepagePopup } from "@/components/HomepagePopup";
 import { IconBadge } from "@/components/PitchIcon";
 import {
   ScenePhoto,
@@ -162,6 +163,7 @@ export default function HomePage() {
 
   return (
     <div className="bg-background">
+      <HomepagePopup />
       <section className="relative overflow-hidden bg-background pt-28 sm:pt-32 md:pt-36">
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(182,106,203,0.12),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(182,106,203,0.08),_transparent_50%)]" />
