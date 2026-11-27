@@ -35,7 +35,7 @@ type ButtonProps = BaseProps &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "className">;
 
 const baseStyles =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors disabled:pointer-events-none disabled:opacity-60";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60";
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   function Button(

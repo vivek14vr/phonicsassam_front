@@ -13,6 +13,7 @@ const links = [
   { href: "/admin/cities", label: "Cities" },
   { href: "/admin/common-gallery", label: "Common Gallery" },
   { href: "/admin/galleries", label: "Location galleries" },
+  { href: "/admin/resources", label: "Resources" },
 ];
 
 export function AdminShell({

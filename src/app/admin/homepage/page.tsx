@@ -61,13 +61,20 @@ export default function AdminHomepagePage() {
   useEffect(() => {
     const data = settingsQuery.data?.settings.heroShowcase;
     if (!data) return;
-    setForm({
-      ...DEFAULT_HERO_SHOWCASE,
-      ...data,
-      places: (data.places?.length ? data.places : DEFAULT_HERO_SHOWCASE.places).map(
-        normalizePlace
-      ),
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setForm({
+        ...DEFAULT_HERO_SHOWCASE,
+        ...data,
+        places: (
+          data.places?.length ? data.places : DEFAULT_HERO_SHOWCASE.places
+        ).map(normalizePlace),
+      });
     });
+    return () => {
+      cancelled = true;
+    };
   }, [settingsQuery.data]);
 
   const saveMutation = useMutation({

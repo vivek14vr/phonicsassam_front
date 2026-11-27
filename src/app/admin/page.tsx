@@ -6,7 +6,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { useAuth } from "@/components/AuthProvider";
 import { Button, Card, CardDescription, CardTitle, StatCardsSkeleton } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { City, GalleryEvent } from "@/lib/types";
+import type { City, GalleryEvent, TeacherResource } from "@/lib/types";
 
 const sections = [
   {
@@ -33,6 +33,12 @@ const sections = [
     detail: "Create past-event galleries with photos, banner, and videos.",
     step: "4",
   },
+  {
+    href: "/admin/resources",
+    title: "Teacher Resources",
+    detail: "Upload PDF worksheets, guides, and materials for teachers to download.",
+    step: "5",
+  },
 ];
 
 export default function AdminOverviewPage() {
@@ -48,11 +54,19 @@ export default function AdminOverviewPage() {
     enabled: Boolean(token),
     queryFn: () => api.get<{ events: GalleryEvent[] }>("/events", token),
   });
-  const countsLoading = citiesQuery.isLoading || eventsQuery.isLoading;
+  const resourcesQuery = useQuery({
+    queryKey: ["admin", "resources"],
+    enabled: Boolean(token),
+    queryFn: () =>
+      api.get<{ resources: TeacherResource[] }>("/resources", token),
+  });
+  const countsLoading =
+    citiesQuery.isLoading || eventsQuery.isLoading || resourcesQuery.isLoading;
 
   const counts = [
     { label: "Cities", value: citiesQuery.data?.cities.length ?? 0 },
     { label: "Location galleries", value: eventsQuery.data?.events.length ?? 0 },
+    { label: "PDF resources", value: resourcesQuery.data?.resources.length ?? 0 },
   ];
 
   return (
@@ -63,7 +77,7 @@ export default function AdminOverviewPage() {
       {countsLoading ? (
         <StatCardsSkeleton />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-3">
           {counts.map((item) => (
             <Card key={item.label} className="space-y-1">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">

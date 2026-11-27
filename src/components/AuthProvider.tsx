@@ -39,7 +39,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     loadStoredTokens();
-    setTokenState(getAccessToken());
+    const initialToken = getAccessToken();
+    let cancelled = false;
+    if (initialToken) {
+      queueMicrotask(() => {
+        if (!cancelled) setTokenState(initialToken);
+      });
+    }
 
     const unsub = subscribeAccessToken((next) => setTokenState(next));
 
@@ -69,7 +75,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     void bootstrap();
-    return unsub;
+    return () => {
+      cancelled = true;
+      unsub();
+    };
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {

@@ -65,6 +65,24 @@ export type CommonGalleryImage = {
   updatedAt: string;
 };
 
+/** Downloadable PDF published for teachers. */
+export type TeacherResource = {
+  _id: string;
+  title: string;
+  description: string;
+  url: string;
+  publicId: string;
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Public resource metadata; storage identifiers stay private to the admin API. */
+export type PublicTeacherResource = Omit<TeacherResource, "url" | "publicId">;
+
 export type GalleryPlace = {
   state: string;
   city: string;

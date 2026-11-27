@@ -12,6 +12,7 @@ const links = [
   { href: "/about", label: "About Our Journey" },
   { href: "/reading-success", label: "Reading Success" },
   { href: "/galleries", label: "Galleries" },
+  { href: "/resources", label: "Resources" },
 ];
 
 export function SiteHeader() {
@@ -66,6 +67,8 @@ export function SiteHeader() {
               variant="outline"
               size="sm"
               className="lg:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-site-navigation"
               onClick={() => setOpen((v) => !v)}
             >
               Menu
@@ -79,6 +82,7 @@ export function SiteHeader() {
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                id="mobile-site-navigation"
                 className="overflow-hidden border-t border-line/60 lg:hidden"
               >
                 <div className="flex flex-col gap-3 px-4 py-4 text-sm font-medium">

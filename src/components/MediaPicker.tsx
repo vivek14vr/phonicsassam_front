@@ -75,11 +75,18 @@ export function MediaPicker({
 
   useEffect(() => {
     if (!open) return;
-    setPicked(selected);
-    setAssets([]);
-    setNextCursor(null);
-    setError("");
-    void fetchPage(null, false);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setPicked(selected);
+      setAssets([]);
+      setNextCursor(null);
+      setError("");
+      void fetchPage(null, false);
+    });
+    return () => {
+      cancelled = true;
+    };
     // Only reset when the modal opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, fetchPage]);

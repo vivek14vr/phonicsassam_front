@@ -30,8 +30,8 @@ export function CountUpStat({
   useEffect(() => {
     if (!inView) return;
     if (reduce) {
-      setN(target);
-      return;
+      const frame = requestAnimationFrame(() => setN(target));
+      return () => cancelAnimationFrame(frame);
     }
     const start = performance.now();
     const duration = 1100;

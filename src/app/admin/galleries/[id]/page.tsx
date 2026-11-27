@@ -73,23 +73,30 @@ export default function AdminEditGalleryPage() {
   useEffect(() => {
     const event = eventQuery.data?.event;
     if (!event || hydrated) return;
-    setTitle(event.title);
-    setContent(event.content || "");
-    setCityId(cityIdOf(event));
-    setEventDate(toDateInput(event.eventDate));
-    const urls = event.youtubeUrls?.length
-      ? event.youtubeUrls
-      : event.youtubeUrl
-        ? [event.youtubeUrl]
-        : [""];
-    setYoutubeUrls(urls.length ? urls : [""]);
-    setExistingImages(event.images || []);
-    const banner =
-      event.images?.find((image) => image.isBanner)?.publicId ||
-      event.images?.[0]?.publicId ||
-      "";
-    setBannerPublicId(banner);
-    setHydrated(true);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setTitle(event.title);
+      setContent(event.content || "");
+      setCityId(cityIdOf(event));
+      setEventDate(toDateInput(event.eventDate));
+      const urls = event.youtubeUrls?.length
+        ? event.youtubeUrls
+        : event.youtubeUrl
+          ? [event.youtubeUrl]
+          : [""];
+      setYoutubeUrls(urls.length ? urls : [""]);
+      setExistingImages(event.images || []);
+      const banner =
+        event.images?.find((image) => image.isBanner)?.publicId ||
+        event.images?.[0]?.publicId ||
+        "";
+      setBannerPublicId(banner);
+      setHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [eventQuery.data, hydrated]);
 
   const visibleExisting = useMemo(

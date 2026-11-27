@@ -11,8 +11,8 @@ export function SiteFooter() {
         <div className="space-y-4">
           <SiteLogo href="/" onDark className="h-24 sm:h-28 md:h-32" />
           <p className="max-w-sm text-sm leading-7 text-white/65">
-            Past event galleries and teaching programs for government school
-            teacher training.
+            Past event galleries, teaching programs, and classroom resources
+            for government school teacher training.
           </p>
           <div className="flex flex-wrap gap-2">
             <IconBadge name="camera" size="sm" />
@@ -38,18 +38,21 @@ export function SiteFooter() {
             <Link href="/galleries" className="hover:text-white">
               Galleries
             </Link>
+            <Link href="/resources" className="hover:text-white">
+              Resources
+            </Link>
           </div>
         </div>
 
         <div className="space-y-4">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-            Galleries
+            Teacher Resources
           </p>
           <p className="text-sm text-white/65">
-            Browse finished teaching events by state, city, and year.
+            Download classroom worksheets, guides, and teaching PDFs.
           </p>
-          <Button href="/galleries" variant="accent">
-            Open Galleries
+          <Button href="/resources" variant="accent">
+            Browse Resources
           </Button>
         </div>
       </div>
