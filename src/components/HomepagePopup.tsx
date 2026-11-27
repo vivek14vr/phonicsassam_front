@@ -79,7 +79,7 @@ export function HomepagePopup() {
           ref={closeButtonRef}
           type="button"
           aria-label="Close announcement"
-          className="absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink/85 text-white shadow-lg transition-colors hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink/40"
+          className="absolute left-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink/45 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-ink/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink/40"
           onClick={() => setOpen(false)}
         >
           <svg
