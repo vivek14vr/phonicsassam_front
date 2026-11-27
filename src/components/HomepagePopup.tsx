@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 export function HomepagePopup() {
   const [open, setOpen] = useState(true);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -22,7 +21,7 @@ export function HomepagePopup() {
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    closeButtonRef.current?.focus();
+    dialogRef.current?.focus({ preventScroll: true });
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -42,7 +41,10 @@ export function HomepagePopup() {
 
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
+        if (document.activeElement === dialogRef.current) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last.focus();
         } else if (!event.shiftKey && document.activeElement === last) {
@@ -69,17 +71,17 @@ export function HomepagePopup() {
     >
       <div
         ref={dialogRef}
-        className="relative max-h-[calc(100dvh-2rem)] max-w-[92vw] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-white/30 sm:max-h-[calc(100dvh-3rem)]"
+        className="flex w-[min(32rem,calc((100dvh-5.25rem)*0.706875))] max-w-full flex-col items-start gap-2 outline-none sm:w-[min(32rem,calc((100dvh-6.25rem)*0.706875))]"
         role="dialog"
         aria-modal="true"
         aria-label="Assam rollout project announcement"
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
       >
         <button
-          ref={closeButtonRef}
           type="button"
           aria-label="Close announcement"
-          className="absolute left-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink/45 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-ink/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink/40"
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-ink/70 text-white transition-colors hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           onClick={() => setOpen(false)}
         >
           <svg
@@ -95,15 +97,17 @@ export function HomepagePopup() {
           </svg>
         </button>
 
-        <Image
-          src="/popup.jpeg"
-          alt="Assam rollout project and teacher training in government schools"
-          width={1131}
-          height={1600}
-          priority
-          sizes="(max-width: 640px) 92vw, 36rem"
-          className="h-auto max-h-[calc(100dvh-2rem)] w-auto max-w-[92vw] object-contain sm:max-h-[calc(100dvh-3rem)]"
-        />
+        <div className="w-full overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-white/30">
+          <Image
+            src="/popup.jpeg"
+            alt="Assam rollout project and teacher training in government schools"
+            width={1131}
+            height={1600}
+            priority
+            sizes="(max-width: 544px) calc(100vw - 2rem), 32rem"
+            className="block h-auto w-full"
+          />
+        </div>
       </div>
     </div>
   );
